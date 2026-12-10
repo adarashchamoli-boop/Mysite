@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>फ्री एडिटिंग पैक: PNG, इमोजी, साउंड, CC</title>
+<style>
+:root{--bg:#fff8e7;--ink:#1d1a16;--card:#ffffff;--red:#e62117;--line:#1d1a16;--mute:#6b6257}
+@media (prefers-color-scheme:dark){:root{--bg:#17140f;--ink:#f5efe2;--card:#241f18;--line:#f5efe2;--mute:#b3a998}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Devanagari",sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.15;margin:12px 0}
+p.sub{color:var(--mute);margin:0 0 20px}
+.btn{display:inline-block;border:2px solid var(--line);background:var(--red);color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;box-shadow:4px 4px 0 var(--line)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+#gate{border:2px solid var(--line);background:var(--card);padding:20px;border-radius:14px}
+#gate ol{padding-left:20px}
+#content{display:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:20px 0}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:99px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;text-align:center}
+.item img{width:100%;height:110px;object-fit:contain;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/16px 16px;border-radius:8px}
+.item .em{font-size:56px;line-height:110px}
+.item audio{width:100%;margin:8px 0}
+.item b{display:block;font-size:14px;margin:6px 0}
+.item a{font-size:14px;font-weight:700;color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>वीडियो एडिटिंग के लिए फ्री पैक</h1>
+  <p class="sub">कॉपीराइट-फ्री PNG, इमोजी, साउंड इफेक्ट और CapCut के लिए CC (कलर करेक्शन)।</p>
+
+  <div id="gate">
+    <b>डाउनलोड खोलने के लिए 2 स्टेप:</b>
+    <ol>
+      <li>नीचे बटन दबाकर चैनल सब्सक्राइब करें।</li>
+      <li>वापस आकर "मैंने सब्सक्राइब कर लिया" दबाएं।</li>
+    </ol>
+    <a id="subBtn" class="btn" target="_blank" rel="noopener">चैनल सब्सक्राइब करें</a>
+    <button id="doneBtn" class="btn alt" disabled>मैंने सब्सक्राइब कर लिया</button>
+    <p id="wait" class="sub"></p>
+  </div>
+
+  <div id="content">
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <p class="note">सभी फाइलें फ्री-लाइसेंस वाली हैं। फिर भी अपने वीडियो में इस्तेमाल से पहले हर फाइल का लाइसेंस खुद देख लें।</p>
+</div>
+
+<script>
+// ====== सिर्फ यहां बदलाव करें ======
+const CHANNEL_URL = "https://www.youtube.com/@YOUR_CHANNEL"; // अपना चैनल लिंक डालें
+const WAIT_SECONDS = 8;
+
+const ITEMS = {
+  "PNG": [
+    {type:"png", name:"Arrow Red", file:"files/png/arrow-red.png"},
+    {type:"png", name:"Star", file:"files/png/star.png"}
+  ],
+  "इमोजी": [
+    {type:"emoji", name:"Fire", emoji:"🔥"},
+    {type:"emoji", name:"Laugh", emoji:"😂"},
+    {type:"emoji", name:"Shock", emoji:"😱"},
+    {type:"emoji", name:"Heart", emoji:"❤️"}
+  ],
+  "साउंड": [
+    {type:"sound", name:"Whoosh", file:"files/sound/whoosh.mp3"},
+    {type:"sound", name:"Pop", file:"files/sound/pop.mp3"}
+  ],
+  "CC (CapCut)": [
+    {type:"cc", name:"Bright CC", file:"files/cc/bright-cc.zip"},
+    {type:"cc", name:"Cinematic CC", file:"files/cc/cinematic-cc.zip"}
+  ]
+};
+// ====================================
+
+const KEY = "subscribed_ok";
+const $ = id => document.getElementById(id);
+$("subBtn").href = CHANNEL_URL + (CHANNEL_URL.includes("?") ? "&" : "?") + "sub_confirmation=1";
+
+function unlocked(){ try{ return localStorage.getItem(KEY)==="1"; }catch(e){ return false; } }
+function unlock(){ try{ localStorage.setItem(KEY,"1"); }catch(e){} show(); }
+
+function show(){
+  $("gate").style.display = "none";
+  $("content").style.display = "block";
+  const tabs = $("tabs");
+  Object.keys(ITEMS).forEach((name,i)=>{
+    const b = document.createElement("button");
+    b.className = "tab" + (i===0 ? " on" : "");
+    b.textContent = name;
+    b.onclick = ()=>{ [...tabs.children].forEach(t=>t.classList.remove("on")); b.classList.add("on"); render(name); };
+    tabs.appendChild(b);
+  });
+  render(Object.keys(ITEMS)[0]);
+}
+
+function render(cat){
+  const g = $("grid"); g.innerHTML = "";
+  ITEMS[cat].forEach(it=>{
+    const d = document.createElement("div"); d.className = "item";
+    let h = "";
+    if(it.type==="png") h += `<img src="${it.file}" alt="${it.name}" loading="lazy">`;
+    if(it.type==="emoji") h += `<div class="em">${it.emoji}</div>`;
+    if(it.type==="sound") h += `<audio controls preload="none" src="${it.file}"></audio>`;
+    if(it.type==="cc") h += `<div class="em">🎨</div>`;
+    h += `<b>${it.name}</b>`;
+    if(it.type==="emoji") h += `<a href="#" data-e="${it.emoji}">कॉपी करें</a>`;
+    else h += `<a href="${it.file}" download>डाउनलोड</a>`;
+    d.innerHTML = h; g.appendChild(d);
+  });
+  g.querySelectorAll("[data-e]").forEach(a=>a.onclick=e=>{
+    e.preventDefault();
+    navigator.clipboard && navigator.clipboard.writeText(a.dataset.e);
+    a.textContent = "कॉपी हो गया";
+  });
+}
+
+$("subBtn").addEventListener("click", ()=>{
+  let s = WAIT_SECONDS; $("subBtn").style.pointerEvents = "none";
+  const t = setInterval(()=>{
+    $("wait").textContent = s>0 ? `${s} सेकंड रुकें…` : "";
+    if(s-- <= 0){ clearInterval(t); $("doneBtn").disabled = false; $("subBtn").style.pointerEvents = ""; }
+  },1000);
+});
+$("doneBtn").onclick = unlock;
+if(unlocked()) show();
+</script>
+</body>
+</html>
